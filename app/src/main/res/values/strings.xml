@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">LexSnap</string>
+    <string name="nav_scan">掃描</string>
+    <string name="nav_review">複習</string>
+    <string name="nav_library">單字庫</string>
+    <string name="nav_settings">設定</string>
+
+    <string name="auth_tagline">拍下英文句子，點字即查、雲端背誦</string>
+    <string name="auth_subtitle">離線詞庫秒速查字，連線自動補充 AI 語境解析，並同步備份至個人單字庫。</string>
+    <string name="auth_sign_in_google">使用 Google 帳號登入</string>
+    <string name="auth_signing_in">正在驗證帳號…</string>
+    <string name="auth_hero_cd">LexSnap 拍照辨識與單字卡插畫</string>
+
+    <string name="scan_title">拍照辨識</string>
+    <string name="scan_subtitle">拍攝英文句子或匯入圖片，點擊單字立即查義</string>
+    <string name="scan_action_camera">開啟相機拍照</string>
+    <string name="scan_action_gallery">從相簿選取</string>
+    <string name="scan_action_manual">輸入或貼上句子</string>
+    <string name="scan_camera_capture">拍攝句子</string>
+    <string name="scan_camera_close">關閉相機</string>
+    <string name="scan_recognizing">正在離線辨識英文句子…</string>
+    <string name="scan_tap_word_hint">點擊下方任一英文單字查看釋義與發音</string>
+    <string name="scan_sample_prompt">試試範例句子</string>
+    <string name="scan_clear">清除</string>
+    <string name="scan_no_text_found">圖片中未偵測到清晰英文文字，請重新拍攝或改用手動輸入。</string>
+    <string name="scan_camera_permission_needed">需要相機權限才能拍攝英文句子，您也可以從相簿選取或直接貼上句子。</string>
+    <string name="scan_grant_camera_permission">授予相機權限</string>
+
+    <string name="word_sheet_offline_badge">離線詞庫</string>
+    <string name="word_sheet_ai_badge">AI 語境解析</string>
+    <string name="word_sheet_pronounce">朗讀發音</string>
+    <string name="word_sheet_add_vocab">加入單字庫</string>
+    <string name="word_sheet_saved_vocab">已在單字庫中</string>
+    <string name="word_sheet_remove_vocab">移出單字庫</string>
+    <string name="word_sheet_ai_loading">正在分析此句語境…</string>
+    <string name="word_sheet_ai_offline">目前為離線模式，已顯示本機詞庫釋義；連線後可取得 AI 語境解析。</string>
+    <string name="word_sheet_ai_retry">重新分析語境</string>
+    <string name="word_sheet_source_sentence">原句語境</string>
+    <string name="word_sheet_memory_tip">記憶提示</string>
+    <string name="word_sheet_not_in_offline_dict">此單字尚未收錄於本機基礎詞庫，連線時將由 AI 語境解析補充，您仍可編輯釋義後加入單字庫。</string>
+
+    <string name="review_title">間隔重複複習</string>
+    <string name="review_due_count">今日待複習 %1$d 個單字</string>
+    <string name="review_tap_to_flip">點擊卡片查看釋義與例句</string>
+    <string name="review_grade_again">忘記</string>
+    <string name="review_grade_hard">模糊</string>
+    <string name="review_grade_good">熟悉</string>
+    <string name="review_grade_easy">精通</string>
+    <string name="review_all_done_title">今日複習已完成</string>
+    <string name="review_all_done_subtitle">所有到期單字都已安排好下次間隔複習，保持節奏效果最佳。</string>
+    <string name="review_practice_all">提前複習全部單字</string>
+    <string name="review_empty_title">單字庫還是空的</string>
+    <string name="review_empty_subtitle">先到「掃描」拍下英文句子並收藏陌生單字，即可開始間隔重複練習。</string>
+
+    <string name="library_title">我的單字庫</string>
+    <string name="library_search_hint">搜尋英文單字或中文釋義…</string>
+    <string name="library_filter_all">全部</string>
+    <string name="library_filter_due">待複習</string>
+    <string name="library_filter_learning">學習中</string>
+    <string name="library_filter_mastered">已掌握</string>
+    <string name="library_empty_title">尚未收藏任何單字</string>
+    <string name="library_empty_subtitle">拍下英文文章或教材，點選生字即可一鍵收藏並自動雲端備份。</string>
+    <string name="library_delete_confirm_title">刪除單字</string>
+    <string name="library_delete_confirm_body">確定要將「%1$s」從單字庫與雲端備份中移除嗎？</string>
+    <string name="library_edit_note">編輯筆記與釋義</string>
+
+    <string name="settings_title">設定與同步</string>
+    <string name="settings_cloud_title">雲端同步備份</string>
+    <string name="settings_cloud_synced">已即時同步至雲端</string>
+    <string name="settings_sign_out">登出 Google 帳號</string>
+    <string name="settings_reminder_title">每日背誦提醒</string>
+    <string name="settings_reminder_subtitle">每天固定時間提醒您複習到期單字卡</string>
+    <string name="settings_reminder_time">提醒時間</string>
+    <string name="settings_reminder_test">發送測試通知</string>
+    <string name="settings_offline_dict_title">離線詞庫狀態</string>
+    <string name="settings_offline_dict_stats">內建 %1$d 筆常用英漢詞條 · 已快取 %2$d 筆 AI 語境</string>
+    <string name="settings_daily_goal">每日複習目標</string>
+
+    <string name="notification_channel_name">每日單字複習提醒</string>
+    <string name="notification_channel_desc">每日提醒您開啟 LexSnap 複習到期的英文單字卡</string>
+    <string name="notification_title">該複習英文單字囉</string>
+    <string name="notification_body_due">今天有 %1$d 個單字到期，花 3 分鐘鞏固記憶吧！</string>
+    <string name="notification_body_general">保持每日閱讀習慣，打開 LexSnap 拍下新句子或溫習單字卡。</string>
+</resources>

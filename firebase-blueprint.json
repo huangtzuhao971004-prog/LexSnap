@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "VocabCard": {
+      "title": "VocabCard",
+      "description": "A saved English vocabulary card with spaced-repetition (SM-2) review scheduling and contextual sentence metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "word": {
+          "type": "string",
+          "description": "Display English word or lemma."
+        },
+        "normalizedWord": {
+          "type": "string",
+          "description": "Lowercase normalized word key used for deduplication."
+        },
+        "phonetic": {
+          "type": "string",
+          "description": "Optional IPA phonetic transcription."
+        },
+        "partOfSpeech": {
+          "type": "string",
+          "description": "Optional part of speech abbreviation (e.g. n., v., adj.)."
+        },
+        "meaningZh": {
+          "type": "string",
+          "description": "Traditional Chinese meaning."
+        },
+        "sourceSentence": {
+          "type": "string",
+          "description": "Optional captured English sentence where the word appeared."
+        },
+        "sentenceTranslationZh": {
+          "type": "string",
+          "description": "Optional Traditional Chinese translation of the source sentence."
+        },
+        "contextNote": {
+          "type": "string",
+          "description": "Optional AI contextual explanation or personal study note."
+        },
+        "repetitions": {
+          "type": "integer",
+          "description": "Consecutive successful review count for SM-2."
+        },
+        "intervalDays": {
+          "type": "integer",
+          "description": "Current spaced-repetition interval in days."
+        },
+        "easeFactor": {
+          "type": "number",
+          "description": "SM-2 ease factor (1.3 to 5.0)."
+        },
+        "nextReviewAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the card is next due for review."
+        },
+        "masteryLevel": {
+          "type": "string",
+          "enum": ["NEW", "LEARNING", "MASTERED"],
+          "description": "Current mastery bucket."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "word",
+        "normalizedWord",
+        "meaningZh",
+        "repetitions",
+        "intervalDays",
+        "easeFactor",
+        "nextReviewAtMillis",
+        "masteryLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user daily reminder schedule, daily goal, and study streak metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether daily review notifications are enabled."
+        },
+        "reminderHour": {
+          "type": "integer",
+          "description": "Hour of day (0-23) for daily reminder."
+        },
+        "reminderMinute": {
+          "type": "integer",
+          "description": "Minute of hour (0-59) for daily reminder."
+        },
+        "dailyGoal": {
+          "type": "integer",
+          "description": "Target number of vocabulary cards to review daily."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive days reviewed."
+        },
+        "lastReviewedDate": {
+          "type": "string",
+          "description": "Optional YYYY-MM-DD local date of last completed review."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "reminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "dailyGoal",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/vocab/{wordId}": {
+      "schema": {
+        "$ref": "#/entities/VocabCard"
+      },
+      "description": "User-owned saved vocabulary cards synced for backup and SM-2 spaced repetition."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "User-owned reminder preferences and study streak record."
+    }
+  }
+}

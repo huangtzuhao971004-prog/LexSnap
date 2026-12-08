@@ -1,0 +1,148 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidVocabCard(data, userId) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.word is string && data.word.size() >= 1 && data.word.size() <= 80 &&
+        data.normalizedWord is string && data.normalizedWord.size() >= 1 && data.normalizedWord.size() <= 80 &&
+        data.meaningZh is string && data.meaningZh.size() >= 1 && data.meaningZh.size() <= 400 &&
+        data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 10000 &&
+        data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 36500 &&
+        data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 5.0 &&
+        data.nextReviewAtMillis is int && data.nextReviewAtMillis >= 0 &&
+        data.masteryLevel is string && data.masteryLevel.size() >= 3 && data.masteryLevel.size() <= 16 &&
+        data.masteryLevel in ['NEW', 'LEARNING', 'MASTERED'] &&
+        (!('phonetic' in data) || (data.phonetic is string && data.phonetic.size() <= 80)) &&
+        (!('partOfSpeech' in data) || (data.partOfSpeech is string && data.partOfSpeech.size() <= 40)) &&
+        (!('sourceSentence' in data) || (data.sourceSentence is string && data.sourceSentence.size() <= 600)) &&
+        (!('sentenceTranslationZh' in data) || (data.sentenceTranslationZh is string && data.sentenceTranslationZh.size() <= 600)) &&
+        (!('contextNote' in data) || (data.contextNote is string && data.contextNote.size() <= 800)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.reminderEnabled is bool &&
+        data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+        data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+        data.dailyGoal is int && data.dailyGoal >= 1 && data.dailyGoal <= 200 &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 100000 &&
+        (!('lastReviewedDate' in data) || (data.lastReviewedDate is string && data.lastReviewedDate.size() <= 20)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Collection Rules: User Vocabulary Library ---
+    match /users/{userId}/vocab/{wordId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(wordId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(wordId) &&
+        incoming().keys().hasAll([
+          'userId', 'word', 'normalizedWord', 'meaningZh',
+          'repetitions', 'intervalDays', 'easeFactor', 'nextReviewAtMillis',
+          'masteryLevel', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'word', 'normalizedWord', 'phonetic', 'partOfSpeech',
+          'meaningZh', 'sourceSentence', 'sentenceTranslationZh', 'contextNote',
+          'repetitions', 'intervalDays', 'easeFactor', 'nextReviewAtMillis',
+          'masteryLevel', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidVocabCard(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+        isValidVocabCard(incoming(), userId) &&
+        isOwner(userId) &&
+        isValidId(wordId) &&
+        incoming().userId == existing().userId &&
+        incoming().word == existing().word &&
+        incoming().normalizedWord == existing().normalizedWord &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action 1: Spaced repetition review grade update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'repetitions', 'intervalDays', 'easeFactor', 'nextReviewAtMillis', 'masteryLevel', 'updatedAt'
+          ]) ||
+          // Action 2: Edit meaning, notes, or enrich AI contextual metadata
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'phonetic', 'partOfSpeech', 'meaningZh', 'sourceSentence', 'sentenceTranslationZh', 'contextNote', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(wordId);
+    }
+
+    // --- Collection Rules: User Settings & Study Streak ---
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(settingId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(settingId) &&
+        incoming().keys().hasAll([
+          'userId', 'reminderEnabled', 'reminderHour', 'reminderMinute',
+          'dailyGoal', 'streakDays', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'reminderEnabled', 'reminderHour', 'reminderMinute',
+          'dailyGoal', 'streakDays', 'lastReviewedDate', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserPreferences(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+        isValidUserPreferences(incoming(), userId) &&
+        isOwner(userId) &&
+        isValidId(settingId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action 1: Update daily reminder or goal settings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'reminderEnabled', 'reminderHour', 'reminderMinute', 'dailyGoal', 'updatedAt'
+          ]) ||
+          // Action 2: Update study streak after review session
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'streakDays', 'lastReviewedDate', 'updatedAt'
+          ]) ||
+          // Action 3: Combined settings & streak sync
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'reminderEnabled', 'reminderHour', 'reminderMinute', 'dailyGoal',
+            'streakDays', 'lastReviewedDate', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+  }
+}

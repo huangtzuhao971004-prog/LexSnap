@@ -1,0 +1,6 @@
+{
+  "name": "LexSnap",
+  "description": "拍照辨識英文句子、離線查單字、AI語境解析、間隔重複單字卡與雲端同步備份 App",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
